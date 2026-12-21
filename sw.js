@@ -1,5 +1,5 @@
-const C='rbtrip-v1';
-const SHELL=['./','index.html','logo.png','icon-192.png','icon-512.png','manifest.webmanifest','bahnschrift.ttf'];
+const C='rbtrip-v2';
+const SHELL=['./','index.html','logo.png','icon-192.png','apple-touch-icon.png','icon-512.png','manifest.webmanifest','bahnschrift.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
