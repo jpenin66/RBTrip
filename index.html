@@ -143,7 +143,7 @@ main{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px}
             <circle r="5" fill="#222"/>
           </g>
         </svg>
-        <div class="capval">Cap<small id="cap">---°</small></div>
+        <div class="capval">Cap<small id="cap">---°</small><em id="compassHint" style="display:none;font:italic 12px Arial;color:#ff9a3c">Touchez ici pour activer la boussole</em></div>
       </div>
     </section>
   </main>
@@ -309,6 +309,24 @@ function onOrient(e){
 }
 window.addEventListener('deviceorientationabsolute', onOrient, true);
 window.addEventListener('deviceorientation', onOrient, true);
+
+/* iPhone (iOS 13+) : la boussole exige une autorisation demandée après un toucher */
+(function(){
+  const DOE = window.DeviceOrientationEvent;
+  if (!DOE || typeof DOE.requestPermission !== 'function') return;     // Android / autres : rien à faire
+  const hint = $('compassHint'); let granted = false;
+  hint.style.display = '';
+  async function ask(){
+    if (granted) return;
+    try{
+      const r = await DOE.requestPermission();
+      if (r === 'granted'){ granted = true; hint.style.display = 'none'; toast('Boussole activée'); }
+      else { hint.textContent = 'Boussole refusée : Réglages > Safari > Mouvement et orientation'; }
+    }catch(e){ hint.textContent = 'Boussole indisponible ('+(e.message||e)+')'; }
+  }
+  document.querySelector('.cap-row').addEventListener('click', ask);
+  document.addEventListener('click', function f(){ if (granted){ document.removeEventListener('click', f); return; } ask(); }, {once:true});
+})();
 
 /* ---------- Boutons ---------- */
 $('btnPlus').onclick  = () => { S.sign = 1;  save(); render(); };
