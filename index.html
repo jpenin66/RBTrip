@@ -85,6 +85,14 @@ main{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px}
 .maptools{position:absolute;z-index:1000;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
 .maptools button{padding:10px 12px;border-radius:8px;border:2px solid #333;background:#fff;color:#000;font:700 14px Arial;cursor:pointer}
 .maptools button.act{background:#e30613;color:#fff}
+#mapFollow{position:absolute;z-index:1000;right:9px;bottom:28px;width:46px;height:46px;padding:0;border-radius:50%;cursor:pointer;
+  border:4px solid #aaa;box-shadow:0 0 0 2px #777;color:transparent;font-size:24px;
+  background:radial-gradient(circle,#777 0 24%,#eee 25% 43%,#777 44% 48%,#eee 49% 100%)}
+#mapFollow:not(.act){opacity:.65}
+#mapFollow:active{transform:scale(.94)}
+@media (min-width:761px){#mapFollow{width:58px;height:58px}}
+
+
 
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000;color:#fff;border:1px solid #888;border-radius:10px;padding:10px 14px;font-size:14px;display:none;z-index:99;align-items:center;gap:12px;max-width:92vw}
 #toast.show{display:flex}
@@ -180,9 +188,9 @@ main{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px}
 <!-- Carte -->
 <div class="modal" id="mapModal"><div id="mapBox">
   <div id="map"></div>
+  <button id="mapFollow" class="act" title="Recentrer sur la position GPS" aria-label="Recentrer sur la position GPS">●</button>
   <div class="maptools">
     <button id="mapClose">✕ Fermer</button>
-    <button id="mapFollow" class="act">Suivre</button>
     <button id="mapLayer">Fond</button>
   </div>
 </div></div>
@@ -458,7 +466,7 @@ $('btnMap').onclick = () => {
   setTimeout(()=>{ map.invalidateSize(); updateMap(true); if(fix) map.setView([fix.lat,fix.lon], Math.max(map.getZoom(),14)); }, 50);
 };
 $('mapClose').onclick = () => $('mapModal').classList.remove('open');
-$('mapFollow').onclick = () => { follow=!follow; $('mapFollow').classList.toggle('act', follow); updateMap(); };
+$('mapFollow').onclick = () => { follow=true; $('mapFollow').classList.add('act'); if (fix && map) map.setView([fix.lat,fix.lon], Math.max(map.getZoom(),15)); else toast('Pas de position GPS'); updateMap(); };
 $('mapLayer').onclick = () => { map.removeLayer(layers[layerIdx]); layerIdx=(layerIdx+1)%layers.length; layers[layerIdx].addTo(map); };
 
 /* ---------- Divers ---------- */
